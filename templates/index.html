@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Market Anomaly Detector</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <h1>Market Anomaly Detector</h1>
+
+  <!-- ================= PART 1: Upload box ================= -->
+  <div class="box">
+    <h2>Upload a CSV</h2>
+    <p>Columns needed: Date, Open, High, Low, Close, Volume (at least 40 rows)</p>
+
+    <!-- action="/#results" makes the page jump down to the results -->
+    <form method="post" action="/#results" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".csv">
+      <button type="submit">Analyze</button>
+    </form>
+    <p class="bad">{{ error or "" }}</p>
+  </div>
+
+
+  <!-- ================= PART 2: Results of the uploaded file ================= -->
+  {% if data %}
+  <div id="results">
+
+    <div class="box">
+      <h2>Result for {{ data.filename }}</h2>
+
+      <div class="stats">
+        <div class="stat"><b>{{ data.total }}</b>windows checked</div>
+        <div class="stat"><b class="bad">{{ data.flagged }}</b>flagged as anomalies</div>
+        <div class="stat">
+          {% if data.latest_is_anomaly %}
+            <b class="bad">Anomaly</b>
+          {% else %}
+            <b class="good">Normal</b>
+          {% endif %}
+          most recent window
+        </div>
+      </div>
+
+      {% if data.flagged > 0 %}
+        <p class="bad">Anomalies detected in this file.</p>
+      {% else %}
+        <p class="good">No anomalies detected.</p>
+      {% endif %}
+      <p>Latest window error: {{ data.latest_error }} (threshold {{ threshold }})</p>
+    </div>
+
+    <div class="box">
+      <h2>Reconstruction error</h2>
+      <img src="data:image/png;base64,{{ data.error_chart }}">
+    </div>
+
+    <div class="box">
+      <h2>Close price</h2>
+      <img src="data:image/png;base64,{{ data.price_chart }}">
+    </div>
+
+    <div class="box">
+      <h2>Anomaly events</h2>
+      <table>
+        <tr>
+          <th>Start</th>
+          <th>End</th>
+          <th>Days</th>
+          <th>Peak error</th>
+        </tr>
+
+        {% for e in data.events %}
+          <tr>
+            <td>{{ e.start }}</td>
+            <td>{{ e.end }}</td>
+            <td>{{ e.days }}</td>
+            <td>{{ e.peak }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    </div>
+
+  </div>
+  {% endif %}
+
+
+  <!-- ================= PART 3: Historical results (always shown) ================= -->
+  <h1>Historical results</h1>
+
+  <div class="box">
+    <h2>S&amp;P 500 test period</h2>
+    <div class="stats">
+
+      <div class="stat">
+        <b>{{ historical.total }}</b>days checked
+      </div>
+
+      <div class="stat">
+        <b class="bad">{{ historical.flagged }}</b>flagged as anomalies
+      </div>
+
+      <div class="stat">
+        <b>{{ (historical.flagged / historical.total * 100) | round(1) }}%</b>of days flagged
+      </div>
+   
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Reconstruction error</h2>
+    <img src="data:image/png;base64,{{ historical.error_chart }}">
+  </div>
+
+  <div class="box">
+    <h2>Close price</h2>
+    <img src="data:image/png;base64,{{ historical.price_chart }}">
+  </div>
+
+  <div class="box">
+    <h2>Anomaly events</h2>
+    <table>
+      <tr>
+        <th>Start</th>
+        <th>End</th>
+        <th>Days</th>
+        <th>Peak error</th>
+      </tr>
+      
+      {% for e in historical.events %}
+        <tr>
+          <td>{{ e.start }}</td>
+          <td>{{ e.end }}</td>
+          <td>{{ e.days }}</td>
+          <td>{{ e.peak }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "features": [
+    "Daily_Return",
+    "Price_Range_Pct",
+    "Volatility",
+    "Volume_Change",
+    "High_Low_Ratio",
+    "Open_Close_Pct"
+  ],
+  "sequence_length": 30,
+  "threshold": 0.03220175136089028
+}
